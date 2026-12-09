@@ -102,6 +102,11 @@ async def run_case(
                 raise RuntimeError(
                     "Benchmark case did not start with an empty session and store."
                 )
+            if digest := evaluation.get("bird_description_csv_sha256"):
+                from .bird_notes import seed_column_notes
+
+                count = await seed_column_notes(ctx, case.db_path.stem, digest)
+                record.event("seed_column_notes", columns=count)
             names = [tool.name for tool in ctx.tools.specs()]
             if names != evaluation["tool_binding"]["advertised_names"]:
                 raise RuntimeError(

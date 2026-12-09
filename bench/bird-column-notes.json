@@ -1,0 +1,621 @@
+{
+  "name": "BIRD Dev 50 with official column descriptions",
+  "format_version": 1,
+  "baseline": {
+    "repository": "https://github.com/jhpark324/Lang2SQL",
+    "commit": "9047b954761bd9fd0ccbba1e063e9d886e7d0a3f"
+  },
+  "case_count": 50,
+  "evaluation": {
+    "agent_path": [
+      "ContextConcierge.build_context",
+      "agent_loop"
+    ],
+    "model": "gpt-6-luna",
+    "reasoning_effort": "none",
+    "max_output_tokens_per_call": 4096,
+    "api_base": "https://api.openai.com/v1",
+    "api_key_env": "OPENAI_API_KEY",
+    "model_fallback": false,
+    "tool_binding": {
+      "preloaded_semantic_catalog": false,
+      "qdrant_schema_search": false,
+      "advertised_names": [
+        "run_sql",
+        "calendar_interval_sql",
+        "fixed_decimal_sql",
+        "integer_ratio_sql",
+        "explore_schema",
+        "enrich_schema",
+        "org_setup",
+        "term_custom",
+        "ask_user",
+        "remember",
+        "ingest_doc",
+        "confirm_ingest"
+      ]
+    },
+    "api_call_budget": {
+      "per_case": 8,
+      "total": 400,
+      "count": "본 에이전트, 보조 도구, 전송 재시도가 공급자에 보내는 각 모델 요청을 1회로 센다. 다음 요청이 상한을 넘으면 보내지 않는다."
+    },
+    "session_scope": "case",
+    "database": "read-only SQLite",
+    "runtime": {
+      "python": "3.13.14",
+      "sqlite": "3.53.1",
+      "sqlite_utc_datetime": "2026-12-06 00:00:00",
+      "dependencies": {
+        "pandas": "2.3.3",
+        "numpy": "2.5.5",
+        "sqlalchemy": "2.0.50",
+        "aiohttp": "3.12.15"
+      },
+      "max_concurrent_cases": 4,
+      "api_timeout_seconds": 120,
+      "case_timeout_seconds": 480,
+      "sql_timeout_seconds": 30,
+      "final_result_row_limit": 100000,
+      "transport_retries": 1,
+      "retry_policy": "연결 오류, 시간 초과 또는 요청 빈도 제한(HTTP 429)이 발생하면 남은 문항 예산 안에서 같은 요청을 한 번 재시도한다. 공급자 클라이언트의 자동 재시도는 끈다."
+    },
+    "trajectories_per_case": 1,
+    "inputs": {
+      "bird_dev_sqlite": [
+        "question",
+        "evidence"
+      ],
+      "spider2_lite_sqlite": [
+        "question",
+        "지정된 external_knowledge 파일의 본문"
+      ],
+      "schema_access": "각 문항에 연결된 DB를 Lang2SQL 도구로 탐색한다.",
+      "references": "정답 SQL과 정답 결과표는 모델에 제공하지 않고 채점에만 사용한다."
+    },
+    "final_answer_instruction": "No follow-up user is available. Give the best supported answer for the question. Return your final answer as exactly one fenced SQL block containing a single read-only SQLite SELECT/WITH query. Exclude intermediate SQL.",
+    "scoring": {
+      "submission": "문항별 최종 응답에서 SQL 하나를 채점한다. 중간 SQL과 도구 호출 기록, 자연어 설명은 점수에서 제외한다.",
+      "bird_dev_sqlite": "같은 SQLite DB에서 최종 SQL과 기준 SQL을 실행한다. 두 결과의 행 집합이 같으면 정답이다. 열 순서는 유지하고 중복 행과 행 순서는 무시한다.",
+      "bird_ex_source": "https://github.com/AlibabaResearch/DAMO-ConvAI/blob/dec31ae335d7a5168ee17d5cc40c105e0da66d4e/bird/llm/src/evaluation.py",
+      "spider2_lite_sqlite": "최종 SQL을 SQLite에서 실행해 문항별 CSV로 저장한다. 고정한 Spider 2.0-Lite 공식 채점기의 exec_result 모드로 정답 CSV와 비교한다.",
+      "denominator": {
+        "bird_dev_sqlite": 50,
+        "spider2_lite_sqlite": 0,
+        "overall": 50
+      },
+      "report": "데이터셋별 정답 수와 정답률, 전체 정답 수와 정답률을 기록한다. BIRD는 난이도별 정답 수도 기록한다.",
+      "unsolved": "최종 SQL 누락, 되묻기, 잘못된 SQL, 모델의 호출 한도 소진은 해당 문항의 0점이다. 미실행·중단 또는 평가 자료 오류가 남으면 전체 정확도를 확정하지 않는다."
+    },
+    "bird_description_csv_sha256": "abaddbf440d0d87f9b6c6fc547e7f29f695254d7b8c0b0734ad93803ede8d99a"
+  },
+  "bird_dev_sqlite": {
+    "dataset": "BIRD-SQL Dev (2025-11-06 correction)",
+    "upstream": "birdsql/bird_sql_dev_20251106",
+    "revision": "3c11fb193e5439b338e23677fa0aae11e8b85db9",
+    "file": "data/dev_20251106-00000-of-00001.json",
+    "source_url": "https://huggingface.co/datasets/birdsql/bird_sql_dev_20251106/resolve/3c11fb193e5439b338e23677fa0aae11e8b85db9/data/dev_20251106-00000-of-00001.json",
+    "sha256": "ffd8018378ddb1a8794753e0a31cfc81862ff7318a5184c22f3dc4ce03a03feb",
+    "population": 1534,
+    "seed": 20261206,
+    "selection_rule": [
+      "DB를 SHA-256(20261206:bird-db:{db_id})의 오름차순으로 정렬한다. 해시가 같으면 db_id순으로 정렬한다. 앞의 6개 DB에는 5문항씩, 나머지 5개 DB에는 4문항씩 배정한다.",
+      "각 DB에 세 난이도를 하나씩 배정한다. 같은 DB 순서로 남은 자리를 채운다. 추가 난이도는 simple, moderate, challenging 순으로 반복하고 다음 DB에서도 이 순서를 이어간다.",
+      "각 DB와 난이도 조합 안에서 SHA-256(20261206:bird:{question_id})가 작은 문항부터 뽑는다. question_id는 앞에 0을 붙이지 않은 십진수로 표기한다. 해시 입력은 UTF-8로 인코딩한다. 해시가 같으면 question_id가 작은 문항부터 뽑는다.",
+      "최종 목록을 question_id 오름차순으로 정렬한다."
+    ],
+    "difficulty_counts": {
+      "challenging": 16,
+      "simple": 17,
+      "moderate": 17
+    },
+    "db_difficulty_counts": {
+      "card_games": {
+        "simple": 2,
+        "moderate": 2,
+        "challenging": 1
+      },
+      "superhero": {
+        "simple": 2,
+        "moderate": 1,
+        "challenging": 2
+      },
+      "codebase_community": {
+        "simple": 1,
+        "moderate": 2,
+        "challenging": 2
+      },
+      "financial": {
+        "simple": 2,
+        "moderate": 2,
+        "challenging": 1
+      },
+      "student_club": {
+        "simple": 2,
+        "moderate": 1,
+        "challenging": 2
+      },
+      "debit_card_specializing": {
+        "simple": 1,
+        "moderate": 2,
+        "challenging": 2
+      },
+      "formula_1": {
+        "simple": 2,
+        "moderate": 1,
+        "challenging": 1
+      },
+      "european_football_2": {
+        "simple": 1,
+        "moderate": 2,
+        "challenging": 1
+      },
+      "toxicology": {
+        "simple": 1,
+        "moderate": 1,
+        "challenging": 2
+      },
+      "california_schools": {
+        "simple": 2,
+        "moderate": 1,
+        "challenging": 1
+      },
+      "thrombosis_prediction": {
+        "simple": 1,
+        "moderate": 2,
+        "challenging": 1
+      }
+    },
+    "nonempty_evidence_count": 47,
+    "cases": [
+      {
+        "question_id": 2,
+        "db_id": "california_schools",
+        "difficulty": "challenging"
+      },
+      {
+        "question_id": 22,
+        "db_id": "california_schools",
+        "difficulty": "simple"
+      },
+      {
+        "question_id": 26,
+        "db_id": "california_schools",
+        "difficulty": "moderate"
+      },
+      {
+        "question_id": 84,
+        "db_id": "california_schools",
+        "difficulty": "simple"
+      },
+      {
+        "question_id": 110,
+        "db_id": "financial",
+        "difficulty": "simple"
+      },
+      {
+        "question_id": 120,
+        "db_id": "financial",
+        "difficulty": "moderate"
+      },
+      {
+        "question_id": 148,
+        "db_id": "financial",
+        "difficulty": "challenging"
+      },
+      {
+        "question_id": 167,
+        "db_id": "financial",
+        "difficulty": "simple"
+      },
+      {
+        "question_id": 194,
+        "db_id": "financial",
+        "difficulty": "moderate"
+      },
+      {
+        "question_id": 213,
+        "db_id": "toxicology",
+        "difficulty": "challenging"
+      },
+      {
+        "question_id": 290,
+        "db_id": "toxicology",
+        "difficulty": "challenging"
+      },
+      {
+        "question_id": 317,
+        "db_id": "toxicology",
+        "difficulty": "moderate"
+      },
+      {
+        "question_id": 331,
+        "db_id": "toxicology",
+        "difficulty": "simple"
+      },
+      {
+        "question_id": 398,
+        "db_id": "card_games",
+        "difficulty": "simple"
+      },
+      {
+        "question_id": 446,
+        "db_id": "card_games",
+        "difficulty": "moderate"
+      },
+      {
+        "question_id": 454,
+        "db_id": "card_games",
+        "difficulty": "simple"
+      },
+      {
+        "question_id": 479,
+        "db_id": "card_games",
+        "difficulty": "moderate"
+      },
+      {
+        "question_id": 523,
+        "db_id": "card_games",
+        "difficulty": "challenging"
+      },
+      {
+        "question_id": 546,
+        "db_id": "codebase_community",
+        "difficulty": "simple"
+      },
+      {
+        "question_id": 586,
+        "db_id": "codebase_community",
+        "difficulty": "challenging"
+      },
+      {
+        "question_id": 634,
+        "db_id": "codebase_community",
+        "difficulty": "challenging"
+      },
+      {
+        "question_id": 683,
+        "db_id": "codebase_community",
+        "difficulty": "moderate"
+      },
+      {
+        "question_id": 694,
+        "db_id": "codebase_community",
+        "difficulty": "moderate"
+      },
+      {
+        "question_id": 744,
+        "db_id": "superhero",
+        "difficulty": "challenging"
+      },
+      {
+        "question_id": 753,
+        "db_id": "superhero",
+        "difficulty": "moderate"
+      },
+      {
+        "question_id": 775,
+        "db_id": "superhero",
+        "difficulty": "challenging"
+      },
+      {
+        "question_id": 777,
+        "db_id": "superhero",
+        "difficulty": "simple"
+      },
+      {
+        "question_id": 816,
+        "db_id": "superhero",
+        "difficulty": "simple"
+      },
+      {
+        "question_id": 897,
+        "db_id": "formula_1",
+        "difficulty": "moderate"
+      },
+      {
+        "question_id": 921,
+        "db_id": "formula_1",
+        "difficulty": "simple"
+      },
+      {
+        "question_id": 999,
+        "db_id": "formula_1",
+        "difficulty": "simple"
+      },
+      {
+        "question_id": 1014,
+        "db_id": "formula_1",
+        "difficulty": "challenging"
+      },
+      {
+        "question_id": 1032,
+        "db_id": "european_football_2",
+        "difficulty": "moderate"
+      },
+      {
+        "question_id": 1034,
+        "db_id": "european_football_2",
+        "difficulty": "simple"
+      },
+      {
+        "question_id": 1047,
+        "db_id": "european_football_2",
+        "difficulty": "moderate"
+      },
+      {
+        "question_id": 1071,
+        "db_id": "european_football_2",
+        "difficulty": "challenging"
+      },
+      {
+        "question_id": 1179,
+        "db_id": "thrombosis_prediction",
+        "difficulty": "moderate"
+      },
+      {
+        "question_id": 1219,
+        "db_id": "thrombosis_prediction",
+        "difficulty": "moderate"
+      },
+      {
+        "question_id": 1268,
+        "db_id": "thrombosis_prediction",
+        "difficulty": "simple"
+      },
+      {
+        "question_id": 1295,
+        "db_id": "thrombosis_prediction",
+        "difficulty": "challenging"
+      },
+      {
+        "question_id": 1331,
+        "db_id": "student_club",
+        "difficulty": "simple"
+      },
+      {
+        "question_id": 1357,
+        "db_id": "student_club",
+        "difficulty": "simple"
+      },
+      {
+        "question_id": 1359,
+        "db_id": "student_club",
+        "difficulty": "challenging"
+      },
+      {
+        "question_id": 1435,
+        "db_id": "student_club",
+        "difficulty": "moderate"
+      },
+      {
+        "question_id": 1464,
+        "db_id": "student_club",
+        "difficulty": "challenging"
+      },
+      {
+        "question_id": 1482,
+        "db_id": "debit_card_specializing",
+        "difficulty": "challenging"
+      },
+      {
+        "question_id": 1506,
+        "db_id": "debit_card_specializing",
+        "difficulty": "moderate"
+      },
+      {
+        "question_id": 1520,
+        "db_id": "debit_card_specializing",
+        "difficulty": "moderate"
+      },
+      {
+        "question_id": 1524,
+        "db_id": "debit_card_specializing",
+        "difficulty": "simple"
+      },
+      {
+        "question_id": 1526,
+        "db_id": "debit_card_specializing",
+        "difficulty": "challenging"
+      }
+    ],
+    "database_archive": {
+      "url": "https://bird-bench.oss-cn-beijing.aliyuncs.com/dev.zip",
+      "member": "dev_20240627/dev_databases.zip",
+      "sha256": "8132aacfe61ecec7198a62e93cb8512dac89b1d6b9922fe3c7bb94b13f317d8f"
+    },
+    "database_sha256": {
+      "california_schools": "986817d793479801ed55133e55aa27e335422c0cd3866b54a3d6317b7c5f09c1",
+      "card_games": "c98bdb57fe7474da798b407785544b9af0daaad5d61fd21e2a73309493bc1227",
+      "codebase_community": "92101be6d2a9f6adceea59d38f6d1c556087f9eea1432432a21268cb1348036d",
+      "debit_card_specializing": "b3d149ad05746dbbe5116e229e17e18f09c39db43cf117d9ef3441753608b691",
+      "european_football_2": "e4d361dbeec6591a4b315877c0c481da05c8ff5a3d389b34d6e17b6f15bee4e0",
+      "financial": "d15d89cdb068a202b6f2b99342af44dffc1d52545b39ceaf62efdc0ba570101e",
+      "formula_1": "17185981cd747f6cdc374cb02a6096db3130e6ec2ddc582fe1686a28fb4c4c8a",
+      "student_club": "eb89bcfe97eefa386a27904ec5aa15159811a7eac894ec659a36e48fa9f76b77",
+      "superhero": "75e94a2c3236ee3bb2c01fb97a1c4b4c1c269bcefd4eab1d04be323d2d0825b1",
+      "thrombosis_prediction": "e7e16d74b4731b4b8d33fdbe8c29cd5622620788ce8d1f335631f65fc7cf1db9",
+      "toxicology": "f5fa7f21af1ad878ff8fef1b0582b8cb2d7ed63dbac65ff16d2ba05667650c5b"
+    }
+  },
+  "spider2_lite_sqlite": {
+    "dataset": "Spider 2.0-Lite SQLite",
+    "source_manifest": "https://github.com/CausalInferenceLab/Lang2SQL/blob/561862257dfb5c614d56349288b4c7a24bf42b63/bench/accuracy/spider2-manifest.json",
+    "source_manifest_sha256": "2383837d49bc0085d0543840efee195505cb94c39e5374e8069c8f5513ecc4a0",
+    "upstream_commit": "cafb867313aab4e674652054198f383cf4018943",
+    "question_file_sha256": "4ba48916576fbd60311a2478c6d4550b5d8cf3fcbc512457ea493b5941ca009d",
+    "evaluator_sha256": "e93624e4ffa00e51c67bdee1d9e42b534630087cb453270c0dedc0c73e618480",
+    "gold_config_sha256": "5113ddaea6107492c08a898241a9f69ec99b03bc60d014e9f0b12ec59fa28970",
+    "seed": 20261206,
+    "eligibility": {
+      "all_reference_columns": [
+        "원본 목록의 SQLite 135문항을 검토한다. 각 문항의 공식 정답 CSV 파일을 파일 이름의 오름차순으로 정렬한다.",
+        "공식 채점 설정의 condition_cols가 비어 있으면 모든 열을 비교한다. 정수 목록은 각 정답 CSV에 똑같이 적용한다. 중첩 목록은 정렬한 CSV 순서에 맞춰 파일별로 적용한다. 열 번호는 0부터 센다.",
+        "모든 정답 CSV에서 채점 대상으로 지정된 열이 실제 전체 열을 포괄하는 문항을 후보에 넣는다."
+      ],
+      "include_after_review": {
+        "local002": "최종 결과인 네 이동평균의 합을 비교한다.",
+        "local026": "한 오버에서 가장 많은 점수를 내준 세 볼러의 이름과 해당 경기 ID를 비교한다.",
+        "local035": "질문에서 요구한 두 도시의 이름을 비교한다.",
+        "local335": "질문에서 요구한 다섯 컨스트럭터의 이름을 비교한다."
+      },
+      "exclude_after_review": {
+        "local131": "공식 채점은 스타일 이름과 선호 순위별 횟수 외에 StyleID도 요구한다.",
+        "local209": "공식 채점은 매장과 배송 비율 외에 배송 완료 건수도 요구한다.",
+        "local331": "한 세션에서 시각이 같은 이벤트의 선후 관계에 따라 방문 빈도가 달라진다."
+      }
+    },
+    "selection_algorithm": [
+      "전체 열 기준에 해당하는 문항에 include_after_review의 문항을 더한 뒤 exclude_after_review의 문항을 제외한다.",
+      "후보가 있는 DB마다 한 문항씩 배정한다. 추가 배정은 라운드마다 후보가 남은 DB당 한 문항으로 제한한다. 각 라운드에서는 남은 후보가 많은 DB부터 배정한다. 후보 수가 같으면 SHA-256({seed}:db:{db}) 오름차순으로, 해시도 같으면 db 오름차순으로 배정한다. 총 50문항이 되면 배정을 마친다.",
+      "attempt를 0에서 시작한다. 각 DB 안에서 SHA-256({seed}:{attempt}:{instance_id})가 작은 문항부터 배정된 수만큼 뽑는다. 해시 입력은 UTF-8로 인코딩한다. 해시가 같으면 instance_id순으로 정렬한다.",
+      "external_knowledge가 지정된 문항이 정확히 5개이면 목록을 확정한다. 그 외에는 attempt를 1 늘려 다시 뽑는다. 최종 목록은 instance_id순으로 정렬한다."
+    ],
+    "selected_attempt": 12,
+    "distribution": {
+      "source_count": 135,
+      "source_db_count": 30,
+      "all_reference_columns_count": 89,
+      "eligible_count": 90,
+      "db_count": 24,
+      "selected_count": 50,
+      "external_document_count": 5,
+      "db_with_one_case": 3,
+      "db_with_two_cases": 16,
+      "db_with_three_cases": 5,
+      "db_without_eligible_cases": [
+        "AdventureWorks",
+        "BowlingLeague",
+        "delivery_center",
+        "electronic_sales",
+        "music",
+        "school_scheduling"
+      ],
+      "by_db": {
+        "Airlines": {
+          "pool": 2,
+          "selected": 2,
+          "selected_with_document": 2
+        },
+        "Baseball": {
+          "pool": 1,
+          "selected": 1,
+          "selected_with_document": 0
+        },
+        "Brazilian_E_Commerce": {
+          "pool": 4,
+          "selected": 2,
+          "selected_with_document": 1
+        },
+        "California_Traffic_Collision": {
+          "pool": 3,
+          "selected": 2,
+          "selected_with_document": 0
+        },
+        "Db-IMDB": {
+          "pool": 4,
+          "selected": 2,
+          "selected_with_document": 0
+        },
+        "EU_soccer": {
+          "pool": 3,
+          "selected": 2,
+          "selected_with_document": 0
+        },
+        "E_commerce": {
+          "pool": 1,
+          "selected": 1,
+          "selected_with_document": 0
+        },
+        "EntertainmentAgency": {
+          "pool": 2,
+          "selected": 2,
+          "selected_with_document": 0
+        },
+        "IPL": {
+          "pool": 7,
+          "selected": 3,
+          "selected_with_document": 0
+        },
+        "Pagila": {
+          "pool": 2,
+          "selected": 2,
+          "selected_with_document": 0
+        },
+        "WWE": {
+          "pool": 1,
+          "selected": 1,
+          "selected_with_document": 0
+        },
+        "bank_sales_trading": {
+          "pool": 5,
+          "selected": 2,
+          "selected_with_document": 0
+        },
+        "chinook": {
+          "pool": 3,
+          "selected": 2,
+          "selected_with_document": 0
+        },
+        "city_legislation": {
+          "pool": 8,
+          "selected": 3,
+          "selected_with_document": 0
+        },
+        "complex_oracle": {
+          "pool": 3,
+          "selected": 2,
+          "selected_with_document": 1
+        },
+        "education_business": {
+          "pool": 5,
+          "selected": 2,
+          "selected_with_document": 0
+        },
+        "f1": {
+          "pool": 8,
+          "selected": 3,
+          "selected_with_document": 0
+        },
+        "imdb_movies": {
+          "pool": 2,
+          "selected": 2,
+          "selected_with_document": 0
+        },
+        "log": {
+          "pool": 4,
+          "selected": 2,
+          "selected_with_document": 0
+        },
+        "modern_data": {
+          "pool": 5,
+          "selected": 3,
+          "selected_with_document": 0
+        },
+        "northwind": {
+          "pool": 2,
+          "selected": 2,
+          "selected_with_document": 0
+        },
+        "oracle_sql": {
+          "pool": 7,
+          "selected": 3,
+          "selected_with_document": 1
+        },
+        "sqlite-sakila": {
+          "pool": 5,
+          "selected": 2,
+          "selected_with_document": 0
+        },
+        "stacking": {
+          "pool": 3,
+          "selected": 2,
+          "selected_with_document": 0
+        }
+      }
+    },
+    "cases": [],
+    "database_sha256": {},
+    "gold_sha256": {}
+  }
+}
